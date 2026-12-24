@@ -1,0 +1,62 @@
+name: Publish site
+
+# Copies the files in site/ to the public repo atlas-studio-dev/atlas-studio-dev.github.io,
+# which GitHub Pages serves at https://atlas-studio-dev.github.io/.
+# Runs on every push to main, or by hand from the Actions tab.
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: publish
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out this repo
+        uses: actions/checkout@v4
+        with:
+          path: src
+
+      - name: Copy site/ to the public repo
+        env:
+          DEPLOY_KEY: ${{ secrets.PAGES_DEPLOY_KEY }}
+          TARGET: git@github.com:atlas-studio-dev/atlas-studio-dev.github.io.git
+        run: |
+          set -euo pipefail
+          if [ -z "$DEPLOY_KEY" ]; then
+            echo "::error::The PAGES_DEPLOY_KEY secret is missing. Add it under Settings > Secrets and variables > Actions."
+            exit 1
+          fi
+          mkdir -p ~/.ssh
+          printf '%s\n' "$DEPLOY_KEY" > ~/.ssh/deploy_key
+          chmod 600 ~/.ssh/deploy_key
+          # GitHub's published SSH host key
+          echo "github.com ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOMqqnkVzrm0SdG6UOoqKLsabgH5C9okWi0dh2l9GKJl" > ~/.ssh/known_hosts
+          export GIT_SSH_COMMAND="ssh -i ~/.ssh/deploy_key -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes"
+
+          git clone --depth 1 "$TARGET" out
+          # Mirror site/ into the public repo. Its README.md is kept.
+          rsync -a --delete --exclude .git --exclude README.md src/site/ out/
+
+          cd out
+          git config user.name "Atlas Studio"
+          git config user.email "atlasstudio.app@gmail.com"
+          git add -A
+          if git diff --cached --quiet; then
+            echo "No changes to publish."
+            exit 0
+          fi
+          git commit -m "Publish site from atlas-studio-site@${GITHUB_SHA::7}"
+          git push origin HEAD:main
+
+      - name: Remove the key
+        if: always()
+        run: rm -f ~/.ssh/deploy_key
