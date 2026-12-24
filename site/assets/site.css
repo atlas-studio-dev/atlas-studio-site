@@ -110,7 +110,22 @@ p { margin: 10px 0; }
 .features strong { display: block; margin-bottom: 2px; }
 .features span { color: var(--muted); font-size: 0.97rem; }
 
+/* Identity */
+.identity { background: var(--navy); color: #e8edf7; border-top: 0; }
+.identity h2 { color: #fff; }
+.identity .eyebrow { color: #ffb08f; }
+.identity p { color: #c9d3e8; }
+.identity-grid { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: 40px; align-items: center; }
+.identity-mark { background: #fff; border-radius: var(--radius); padding: 36px 28px; }
+.identity-mark img { width: 100%; height: auto; display: block; }
+.identity-list { list-style: none; margin: 20px 0 0; padding: 0; display: grid; gap: 14px; }
+.identity-list li { color: #c9d3e8; padding-left: 14px; border-left: 3px solid var(--orange); }
+.identity-list strong { display: block; color: #fff; }
+.swatch { display: inline-block; width: 0.9em; height: 0.9em; border-radius: 3px; margin-right: 6px; vertical-align: -0.1em; border: 1px solid rgba(255, 255, 255, 0.35); }
+
 @media (max-width: 720px) {
+    .identity-grid { grid-template-columns: 1fr; gap: 24px; }
+    .identity-mark { max-width: 280px; padding: 24px 20px; }
     .nav { display: none; }
     .values, .features { grid-template-columns: 1fr; }
     .game-card { grid-template-columns: 1fr; text-align: left; padding: 24px; }
